@@ -9,7 +9,9 @@ The snapshot folder holds:
   producer_index.html  files/index.html text of the Rose Producer Report artifact
   producer_data.json   {"data": {"producers": [...rows], "lines": [...rows]}}
 
-Writes rose-fqsnsolqpisoaaiogrcg.html and producer-report.html at the repo root.
+Writes rose-fqsnsolqpisoaaiogrcg.html at the repo root and files/producer-report.html.
+The portal sync (ipt-client-portal) needs exactly ONE .html file at the repo root and copies files/,
+so the Producer Report lives in files/.
 Library downloads must already be saved as files/<blob id>.<ext>; their downloadUrl
 "/_blob/<id>" is rewritten to "files/<id>.<ext>".
 """
@@ -51,8 +53,9 @@ if isinstance(lib, dict):
             else:
                 missing.append(f.get('title'))
                 f['downloadUrl'] = ''
-rose_index = read('rose_index.html').replace(PRODUCER_ARTIFACT, 'producer-report.html')
-rose_index = rose_index.replace('href="producer-report.html" target="_blank" rel="noopener"', 'href="producer-report.html"')
+rose_index = read('rose_index.html').replace(PRODUCER_ARTIFACT, 'files/producer-report.html')
+rose_index = rose_index.replace('href="files/producer-report.html" target="_blank" rel="noopener"', 'href="files/producer-report.html"')
+rose_index = rose_index.replace('href="producer-report.html"', 'href="files/producer-report.html"')
 open(os.path.join(ROOT, 'rose-fqsnsolqpisoaaiogrcg.html'), 'w', encoding='utf-8').write(
     page('Rose Insurance Dashboard', rose, rose_index))
 
@@ -60,8 +63,9 @@ open(os.path.join(ROOT, 'rose-fqsnsolqpisoaaiogrcg.html'), 'w', encoding='utf-8'
 prod = json.loads(read('producer_data.json'))
 prod_index = read('producer_index.html').replace(
     '<p class="pr-sub">New business by producer',
-    '<p class="pr-sub"><a href="./" style="color:inherit">&larr; Back to Client Dashboard</a> · New business by producer', 1)
-open(os.path.join(ROOT, 'producer-report.html'), 'w', encoding='utf-8').write(
+    '<p class="pr-sub"><a href="../" style="color:inherit">&larr; Back to Client Dashboard</a> · New business by producer', 1)
+os.makedirs(os.path.join(ROOT, 'files'), exist_ok=True)
+open(os.path.join(ROOT, 'files', 'producer-report.html'), 'w', encoding='utf-8').write(
     page('Rose Insurance Producer Report', prod, prod_index))
 
 # remove downloads no longer referenced
@@ -71,7 +75,11 @@ if isinstance(lib, dict):
 fdir = os.path.join(ROOT, 'files')
 if os.path.isdir(fdir):
     for n in os.listdir(fdir):
-        if n not in used:
+        if n not in used and n != 'producer-report.html':
             os.remove(os.path.join(fdir, n))
 
 print('built; library files missing a local copy:', missing or 'none')
+
+old = os.path.join(ROOT, 'producer-report.html')
+if os.path.exists(old):
+    os.remove(old)
