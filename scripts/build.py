@@ -29,7 +29,8 @@ def read(name):
 
 def body(text):
     # drop the runtime-only meta tag; everything else is the page's own markup and code
-    return re.sub(r'^\s*<meta name="dash-one-writer">\s*', '', text)
+    # portal pages use slightly larger small print (11px in Claude) for readability across the screen
+    return re.sub(r'^\s*<meta name="dash-one-writer">\s*', '', text).replace('font-size: 11px', 'font-size: 12.5px')
 
 
 def page(title, data, index_text):
