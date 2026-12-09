@@ -1,0 +1,218 @@
+<meta name="dash-one-writer">
+<style>
+.pr { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.pr-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; line-height: 1.15; }
+.pr-sub { margin: 4px 0 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pr-take { margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-body); line-height: 1.5; max-width: 72ch; }
+.pr-take b { font-weight: var(--cds-font-weight-medium); }
+.pr-tabs { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 3px; gap: 2px; background: var(--color-panel); }
+.pr-tab { font: inherit; font-size: var(--cds-font-size-caption); border: 0; background: none; color: var(--color-fg-muted); padding: 5px 14px; border-radius: 999px; cursor: pointer; }
+.pr-tab.on { background: var(--color-fg); color: var(--color-bg); }
+.pr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--cds-gap-md); }
+.pr-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.pr-tile .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-fg-muted); }
+.pr-tile .val { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin-top: 4px; }
+.pr-tile .note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 2px; }
+.pr-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.pr-sec h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.pr-sec .help { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pr-wrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); }
+.pr-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+.pr-table th { text-align: left; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 8px 12px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pr-table td { padding: 10px 12px; border-bottom: 1px solid var(--color-border-line); vertical-align: middle; }
+.pr-table tr:last-child td { border-bottom: 0; }
+.pr-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-table th.num { text-align: right; }
+.pr-table .rank { color: var(--color-fg-muted); width: 2rem; font-variant-numeric: tabular-nums; }
+.pr-bar { height: 10px; border-radius: 3px; min-width: 2px; }
+.pr-barcell { width: 34%; min-width: 90px; }
+.pr-muted td { color: var(--color-fg-muted); font-style: italic; }
+.pr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--cds-gap-md); }
+.pr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.pr-card h3 { margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); display: flex; justify-content: space-between; gap: 8px; }
+.pr-card h3 span { font-variant-numeric: tabular-nums; color: var(--color-fg-muted); font-weight: 400; }
+.pr-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--cds-font-size-caption); }
+.pr-lines li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: baseline; }
+.pr-lines .n { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.pr-lines .p { font-variant-numeric: tabular-nums; text-align: right; min-width: 5.5rem; }
+.pr-note { font-size: 11px; color: var(--color-fg-muted); margin: 0; }
+.pr [data-dash-source-state=refreshing] { opacity: .5; }
+</style>
+
+<div class="pr">
+  <header id="top">
+    <h1 class="pr-title">Rose Insurance Producer Report</h1>
+    <p class="pr-sub">New business by producer · from Rose's weekly New Business Reports</p>
+    <p class="pr-take">Report of <b data-draw="t-date" data-source="totals" data-field="report_date" data-row="0">—</b>: <b data-draw="t-policies" data-source="totals" data-field="policies" data-where="period=Month to date">—</b> new policies and <b data-draw="t-premium" data-source="totals" data-field="premium" data-where="period=Month to date">—</b> in premium so far this month. <b data-draw="t-leader" data-source="totals" data-field="leader" data-where="period=Month to date">—</b> leads month to date.</p>
+  </header>
+
+  <div class="pr-tabs" role="tablist" aria-label="Period" id="period">
+    <button type="button" class="pr-tab on" data-period="Last 7 days" role="tab" aria-selected="true">Last 7 Days</button>
+    <button type="button" class="pr-tab" data-period="Month to date" role="tab" aria-selected="false">Month to Date</button>
+    <button type="button" class="pr-tab" data-period="Year to date" role="tab" aria-selected="false">Year to Date</button>
+  </div>
+
+  <div class="pr-tiles" id="tiles">
+    <div class="pr-tile"><div class="lbl">New Premium</div><div class="val" data-draw="k-premium" data-source="totals">—</div><div class="note" data-draw="k-period-a"></div></div>
+    <div class="pr-tile"><div class="lbl">New Policies</div><div class="val" data-draw="k-policies" data-source="totals">—</div><div class="note" data-draw="k-period-b"></div></div>
+    <div class="pr-tile"><div class="lbl">Producers Writing</div><div class="val" data-draw="k-producers" data-source="totals">—</div><div class="note">With at least one new policy</div></div>
+  </div>
+  <p class="pr-note" data-draw="ytd-note" data-source="ytd_months" hidden></p>
+
+  <section class="pr-sec" id="producers">
+    <div><h2>Producer Leaderboard</h2><p class="help">Ranked by new premium. Policies are counted by effective date, as in Rose's report.</p></div>
+    <div class="pr-wrap">
+      <table class="pr-table" data-source="by_producer" data-row-key="key">
+        <thead><tr><th class="rank">#</th><th data-field="producer">Producer</th><th class="num" data-field="policies">Policies</th><th class="num" data-field="premium">Premium</th><th class="num" data-field="share">Share</th><th class="pr-barcell"><span class="pr-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Premium bar</span></th></tr></thead>
+        <tbody data-draw="leaderboard"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pr-sec" id="lines">
+    <div><h2>By Line of Business</h2><p class="help">Commercial and personal lines new business for the same period.</p></div>
+    <div class="pr-grid" data-draw="lines" data-source="by_line"></div>
+  </section>
+
+  <p class="pr-note">Updated each week from the New Business Report Andrew Rose sends every Monday. Premium is estimated premium as reported.</p>
+</div>
+
+<script>
+window.prState = window.prState || { period: 'Last 7 days' };
+const prMoney = (v) => (v == null || isNaN(v)) ? '—' : '$' + d3.format(',.0f')(v);
+const prEl = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+/* Year to date: uses Rose's own YTD report rows when one has been loaded for the latest date; otherwise adds up the last month-to-date report of each month this year */
+window.prYtd = function (rows, keyOf) {
+  const last = d3.max(rows, (r) => r.report_date);
+  if (!last) return { rows: [], months: [] };
+  const yr = last.slice(0, 4);
+  const ytdDate = d3.max(rows.filter((r) => r.period === 'Year to date' && r.report_date.slice(0, 4) === yr), (r) => r.report_date);
+  if (ytdDate) return { rows: rows.filter((r) => r.period === 'Year to date' && r.report_date === ytdDate).map((r) => ({ ...r, policies: +r.policies, premium: +r.premium })), months: ['report'], asOf: ytdDate };
+  const mtd = rows.filter((r) => r.period === 'Month to date' && r.report_date.slice(0, 4) === yr);
+  const lastByMonth = d3.rollup(mtd, (v) => d3.max(v, (r) => r.report_date), (r) => r.report_date.slice(0, 7));
+  const use = mtd.filter((r) => lastByMonth.get(r.report_date.slice(0, 7)) === r.report_date);
+  const out = d3.rollups(use, (v) => ({ ...v[0], report_date: last, period: 'Year to date', policies: d3.sum(v, (r) => +r.policies), premium: d3.sum(v, (r) => +r.premium) }), keyOf).map(([, r]) => r);
+  return { rows: out, months: [...lastByMonth.keys()].sort() };
+};
+dash.calc('latest', {
+  inputs: ['producers'],
+  title: 'Latest report rows',
+  description: 'Rows from the most recent weekly report, plus year-to-date rows (Rose\'s YTD report, or the sum of each month\'s last month-to-date report this year).',
+  fn: (producers) => {
+    const last = d3.max(producers, (r) => r.report_date);
+    const cur = producers.filter((r) => r.report_date === last && r.period !== 'Year to date').map((r) => ({ ...r, policies: +r.policies, premium: +r.premium }));
+    return cur.concat(window.prYtd(producers, (r) => r.producer).rows);
+  }
+});
+dash.calc('ytd_months', {
+  inputs: ['producers'],
+  title: 'Months in year to date',
+  description: 'Which months the year-to-date figures cover.',
+  fn: (producers) => { const y = window.prYtd(producers, (r) => r.producer); return [{ key: 'ytd', months: y.months.join(','), from_report: y.months[0] === 'report' ? 'Yes' : 'No', as_of: y.asOf || '' }]; }
+});
+dash.calc('by_producer', {
+  inputs: ['latest'],
+  title: 'Producer ranking',
+  description: 'Each producer in the latest report, by period, with their share of that period\'s premium.',
+  fn: (latest) => {
+    const out = [];
+    for (const [period, rows] of d3.groups(latest || [], (r) => r.period)) {
+      const total = d3.sum(rows, (r) => r.premium);
+      rows.slice().sort((a, b) => b.premium - a.premium || b.policies - a.policies).forEach((r, i) => {
+        out.push({ key: period + '|' + r.producer, period, rank: i + 1, producer: r.producer, policies: r.policies, premium: r.premium, share: total ? Math.round(1000 * r.premium / total) / 10 : 0 });
+      });
+    }
+    return out;
+  }
+});
+dash.calc('totals', {
+  inputs: ['latest'],
+  title: 'Period totals',
+  description: 'Policies, premium, producers writing and the top producer for each period of the latest report.',
+  fn: (latest) => {
+    return d3.groups(latest || [], (r) => r.period).map(([period, rows]) => {
+      const named = rows.filter((r) => r.producer !== 'No producer assigned');
+      const top = named.slice().sort((a, b) => b.premium - a.premium)[0];
+      return { period, report_date: rows[0].report_date, policies: d3.sum(rows, (r) => r.policies), premium: d3.sum(rows, (r) => r.premium), producers: named.length, leader: top ? top.producer : '' };
+    });
+  }
+});
+dash.calc('by_line', {
+  inputs: ['lines'],
+  title: 'Line of business',
+  description: 'Lines of business in the latest report, by department and period.',
+  fn: (lines) => {
+    const last = d3.max(lines, (r) => r.report_date);
+    const cur = lines.filter((r) => r.report_date === last && r.period !== 'Year to date');
+    return cur.concat(window.prYtd(lines, (r) => r.department + '|' + r.line).rows).map((r) => ({ key: r.period + '|' + r.department + '|' + r.line, period: r.period, department: r.department, line: r.line, policies: +r.policies, premium: +r.premium }));
+  }
+});
+
+document.querySelectorAll('.pr-tab').forEach((b) => b.addEventListener('click', () => {
+  window.prState.period = b.getAttribute('data-period');
+  document.querySelectorAll('.pr-tab').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  ['k-premium', 'k-policies', 'k-producers', 'k-period-a', 'k-period-b', 'leaderboard', 'lines', 'ytd-note'].forEach((n) => dash.draw(n));
+}));
+
+const prTot = (period) => { const t = dash.data('totals'); return t.status === 'ok' && Array.isArray(t.data) ? t.data.find((r) => r.period === period) : null; };
+const prFmtDate = (s) => s ? d3.utcFormat('%b %-d, %Y')(new Date(s + 'T00:00:00Z')) : '—';
+dash.draw('t-date', (el) => { const r = prTot('Month to date') || prTot('Last 7 days'); el.textContent = r ? prFmtDate(r.report_date) : '—'; });
+dash.draw('t-policies', (el) => { const r = prTot('Month to date'); el.textContent = r ? String(r.policies) : '—'; });
+dash.draw('t-premium', (el) => { const r = prTot('Month to date'); el.textContent = r ? prMoney(r.premium) : '—'; });
+dash.draw('t-leader', (el) => { const r = prTot('Month to date'); el.textContent = r && r.leader ? r.leader : '—'; });
+
+const prTile = (field, fmt) => (el) => {
+  const p = window.prState.period; const r = prTot(p);
+  el.setAttribute('data-field', field); el.setAttribute('data-where', 'period=' + p);
+  el.textContent = r ? fmt(r[field]) : '—';
+};
+dash.draw('k-premium', prTile('premium', prMoney));
+dash.draw('k-policies', prTile('policies', (v) => String(v)));
+dash.draw('k-producers', prTile('producers', (v) => String(v)));
+const prPeriodNote = (el) => { const p = window.prState.period; el.textContent = p === 'Month to date' ? 'Effective this month' : p === 'Year to date' ? 'Effective this year' : 'Effective in the 7 days before the report'; };
+dash.draw('ytd-note', (el) => {
+  const d = dash.data('ytd_months');
+  const r = d.status === 'ok' && Array.isArray(d.data) ? d.data[0] : null;
+  if (window.prState.period !== 'Year to date' || !r) { el.hidden = true; return; }
+  if (r.from_report === 'Yes') { el.hidden = false; el.textContent = 'Year to date from Rose\'s YTD New Business Report of ' + prFmtDate(r.as_of) + '.'; return; }
+  const ms = String(r.months || '').split(',').filter(Boolean).map((m) => d3.utcFormat('%b %Y')(new Date(m + '-01T00:00:00Z')));
+  el.hidden = false;
+  el.textContent = 'Year to date adds up the month-to-date reports on file' + (ms.length ? ': ' + ms.join(', ') : '') + '. Earlier months will appear once their reports are loaded.';
+});
+dash.draw('k-period-a', prPeriodNote);
+dash.draw('k-period-b', prPeriodNote);
+
+dash.draw('leaderboard', (tb) => {
+  const d = dash.data('by_producer');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { if (d.status !== 'loading') { const tr = prEl('tr'); const td = prEl('td', null, 'Failed to load'); td.colSpan = 6; tr.append(td); tb.append(tr); } return; }
+  const rows = d.data.filter((r) => r.period === window.prState.period);
+  const max = d3.max(rows, (r) => r.premium) || 1;
+  for (const r of rows) {
+    const tr = prEl('tr', r.producer === 'No producer assigned' ? 'pr-muted' : null);
+    tr.setAttribute('data-key', encodeURIComponent(r.key));
+    const bar = prEl('td', 'pr-barcell'); const b = prEl('div', 'pr-bar');
+    b.style.width = Math.max(1, 100 * r.premium / max) + '%'; b.style.background = dash.colors[0]; bar.append(b);
+    tr.append(prEl('td', 'rank', String(r.rank)), prEl('td', null, r.producer), prEl('td', 'num', String(r.policies)), prEl('td', 'num', prMoney(r.premium)), prEl('td', 'num', r.share + '%'), bar);
+    tb.append(tr);
+  }
+});
+
+dash.draw('lines', (wrap) => {
+  const d = dash.data('by_line');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { wrap.replaceChildren(prEl('div', 'pr-note', d.status === 'loading' ? '' : 'Failed to load')); return; }
+  const rows = d.data.filter((r) => r.period === window.prState.period);
+  wrap.replaceChildren(...d3.groups(rows, (r) => r.department).map(([dept, items]) => {
+    const c = prEl('div', 'pr-card'); c.id = 'dept-' + dept.toLowerCase().replace(/\W+/g, '-');
+    const h = prEl('h3', null, dept); h.append(prEl('span', null, d3.sum(items, (r) => r.policies) + ' policies · ' + prMoney(d3.sum(items, (r) => r.premium))));
+    const ul = prEl('ul', 'pr-lines');
+    items.slice().sort((a, b) => b.premium - a.premium).forEach((r) => {
+      const li = prEl('li'); const mark = (n, f) => { n.setAttribute('data-source', 'by_line'); n.setAttribute('data-field', f); n.setAttribute('data-where', 'key=' + encodeURIComponent(r.key)); return n; };
+      li.append(prEl('span', null, r.line), mark(prEl('span', 'n', String(r.policies)), 'policies'), mark(prEl('span', 'p', prMoney(r.premium)), 'premium'));
+      ul.append(li);
+    });
+    c.append(h, ul); return c;
+  }));
+});
+</script>
