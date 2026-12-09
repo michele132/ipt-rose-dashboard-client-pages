@@ -60,7 +60,6 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-fami
   };
 })();
 </script>
-
 <style>
 .sig { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
 .sig-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-lg); }
@@ -83,7 +82,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-fami
 .sig-toggle button { font: inherit; color: var(--color-fg); background: var(--color-panel); border: 0; padding: 4px 14px; cursor: pointer; }
 .sig-toggle button + button { border-left: 1px solid var(--color-border-line); }
 .sig-toggle button[aria-pressed="true"] { background: #21418a; color: #ffffff; }
-.sig-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--cds-gap-md); min-height: 80px; }
+.sig-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--cds-gap-md); min-height: 80px; }
 .sig-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
 .sig-card h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
 .sig-card .sig-role { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
@@ -173,7 +172,7 @@ ul li.iplib-note { grid-column: 1 / -1; background: none; border: 0; padding: 0 
   </header>
 
   <nav class="sig-nav" aria-label="Sections"><span class="sig-navlogo" data-draw="navlogo" aria-hidden="true"></span>
-    <a href="#sales">Producer 1:1s</a><a href="#sales-call">Sales Meetings</a><a href="#leadership">Leadership</a><a href="#recruiting">Recruiting</a><a href="#library">Client Library</a><a href="#tasks">Open Tasks</a>
+    <a href="#sales">Producer 1:1s</a><a href="#sales-call">Sales Meetings</a><a href="#leadership">Leadership</a><a href="#tasks">Open Tasks</a><a href="#recruiting">Recruiting</a><a href="#library">Client Library</a>
   </nav>
 
   <section class="sig-sec" id="sales">
@@ -193,8 +192,22 @@ ul li.iplib-note { grid-column: 1 / -1; background: none; border: 0; padding: 0 
   <section class="sig-sec" id="leadership">
     <div class="sig-sec-head">
       <div><h2>Leadership</h2></div>
+      <a class="sig-btn" id="sales-reports-btn" href="producer-report.html">Sales Reports</a>
+    <style>.sig-btn { display: inline-flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: #ffffff; background: #21418a; border: 1px solid #21418a; border-radius: 999px; padding: 6px 16px; text-decoration: none; white-space: nowrap; } .sig-btn:hover { filter: brightness(1.15); }</style>
     </div>
     <div class="sig-cards" data-draw="cards" data-sec="leadership" data-source="roster"></div>
+  </section>
+
+  <section class="sig-sec" id="tasks">
+    <div class="sig-sec-head">
+      <div><h2>Open Tasks</h2><p>Drew Rose</p></div>
+    </div>
+    <div class="sig-tablewrap">
+      <table class="sig-table" data-source="tasks_all" data-row-key="key">
+        <thead><tr><th data-field="active"><span class="sig-sr">Done</span></th><th data-field="task">Task</th><th data-field="due">Due</th><th data-field="from">From</th></tr></thead>
+        <tbody data-draw="tasks"></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="sig-sec" id="recruiting">
@@ -282,17 +295,6 @@ ul li.iplib-note { grid-column: 1 / -1; background: none; border: 0; padding: 0 
     </script>
   </section>
 
-  <section class="sig-sec" id="tasks">
-    <div class="sig-sec-head">
-      <div><h2>Open Tasks</h2><p>Drew Rose</p></div>
-    </div>
-    <div class="sig-tablewrap">
-      <table class="sig-table" data-source="tasks_all" data-row-key="key">
-        <thead><tr><th data-field="active"><span class="sig-sr">Done</span></th><th data-field="task">Task</th><th data-field="due">Due</th><th data-field="from">From</th></tr></thead>
-        <tbody data-draw="tasks"></tbody>
-      </table>
-    </div>
-  </section>
 
 </div>
 
@@ -543,7 +545,7 @@ dash.draw('cards', (el) => {
           m.append(w);
         }
       } else {
-        m.append(sigEl('div', 'none', k === 'next' ? 'None scheduled in HubSpot' : 'None found'));
+        m.append(sigEl('div', 'none', k === 'next' ? 'None scheduled' : 'None found'));
       }
       meets.append(m);
     });
@@ -815,19 +817,22 @@ dash.draw('next_date', (el) => {
 </script>
 
 <script>
-/* small copy of the header logo in the section menu, drawn from the header image */
-dash.draw('navlogo', (slot) => {
-  const img = document.querySelector('.sig-head .sig-logo img');
-  const src = img ? img.getAttribute('src') : '';
-  if (!src) { slot.replaceChildren(); return; }
-  const cur = slot.querySelector('img');
-  if (cur && cur.getAttribute('src') === src) return;
-  const c = document.createElement('img');
-  c.src = src;
-  c.alt = '';
-  slot.replaceChildren(c);
-});
+(function () {
+  const slot = document.querySelector('.sig-navlogo');
+  const box = document.querySelector('.sig-head .sig-logo');
+  if (!slot || !box) return;
+  const sync = () => {
+    const img = box.querySelector('img');
+    if (!img || !img.getAttribute('src')) return;
+    const cur = slot.querySelector('img');
+    if (cur && cur.getAttribute('src') === img.getAttribute('src')) return;
+    const c = document.createElement('img');
+    c.src = img.getAttribute('src');
+    c.alt = '';
+    slot.replaceChildren(c);
+  };
+  sync();
+  new MutationObserver(sync).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+})();
 </script>
-
-<script>dash._runAll();</script>
-</div></body></html>
+<script>dash._runAll();</script></div></body></html>
