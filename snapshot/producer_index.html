@@ -37,6 +37,8 @@
 .pr-lines .p { font-variant-numeric: tabular-nums; text-align: right; min-width: 5.5rem; }
 .pr-note { font-size: 11px; color: var(--color-fg-muted); margin: 0; }
 .pr [data-dash-source-state=refreshing] { opacity: .5; }
+.prod-more { margin-top: var(--cds-gap-sm); border: 1px solid var(--color-border-line); }
+.pr-card .pr-wrap { border: 0; }
 </style>
 
 <div class="pr">
@@ -74,7 +76,34 @@
     <div class="pr-grid" data-draw="lines" data-source="by_line"></div>
   </section>
 
-  <p class="pr-note">Updated each week from the New Business Report Andrew Rose sends every Monday. Premium is estimated premium as reported.</p>
+  <section class="pr-sec" id="production">
+    <div><h2>Production &mdash; Year to Date</h2><p class="help" data-draw="prod-help"></p></div>
+    <div class="pr-tiles">
+      <div class="pr-tile"><div class="lbl">Written Premium</div><div class="val" data-draw="prod-k-premium" data-source="prod_totals" data-field="written_premium" data-row="0">—</div><div class="note">All transactions booked this year</div></div>
+      <div class="pr-tile"><div class="lbl">Agency Commission</div><div class="val" data-draw="prod-k-comm" data-source="prod_totals" data-field="agency_commission" data-row="0">—</div><div class="note">Agency share of commission</div></div>
+      <div class="pr-tile"><div class="lbl">Commission Rate</div><div class="val" data-draw="prod-k-rate" data-source="prod_totals" data-field="rate" data-row="0">—</div><div class="note">Agency commission ÷ written premium</div></div>
+    </div>
+    <div class="pr-grid">
+      <div class="pr-card" id="prod-producers">
+        <h3>By Producer</h3>
+        <div class="pr-wrap"><table class="pr-table" data-source="prod_producers" data-row-key="key">
+          <thead><tr><th class="rank">#</th><th data-field="name">Producer</th><th class="num" data-field="written_premium">Written Premium</th><th class="num" data-field="agency_commission">Agency Comm.</th><th class="num" data-field="share">Share</th></tr></thead>
+          <tbody data-draw="prod-producers"></tbody>
+        </table></div>
+        <button type="button" class="pr-tab prod-more" data-kind="Producer" data-draw="prod-more-p"></button>
+      </div>
+      <div class="pr-card" id="prod-carriers">
+        <h3>By Carrier</h3>
+        <div class="pr-wrap"><table class="pr-table" data-source="prod_carriers" data-row-key="key">
+          <thead><tr><th class="rank">#</th><th data-field="name">Carrier</th><th class="num" data-field="written_premium">Written Premium</th><th class="num" data-field="agency_commission">Agency Comm.</th><th class="num" data-field="share">Share</th></tr></thead>
+          <tbody data-draw="prod-carriers"></tbody>
+        </table></div>
+        <button type="button" class="pr-tab prod-more" data-kind="Carrier" data-draw="prod-more-c"></button>
+      </div>
+    </div>
+  </section>
+
+  <p class="pr-note">Updated each week from the New Business Report Andrew Rose sends every Monday. Premium is estimated premium as reported. Production is updated each month from Rose's Production Report.</p>
 </div>
 
 <script>
@@ -215,4 +244,71 @@ dash.draw('lines', (wrap) => {
     c.append(h, ul); return c;
   }));
 });
+
+/* Production — year to date, from Rose's monthly Production Report (accounting months Jan through the report month) */
+window.prodShowAll = window.prodShowAll || { Producer: false, Carrier: false };
+dash.calc('prod_latest', {
+  inputs: ['production'],
+  title: 'Latest production report',
+  description: 'Rows from the most recent monthly Production Report: written premium and agency commission year to date, by producer and by carrier.',
+  fn: (production) => {
+    const last = d3.max(production, (r) => r.report_date);
+    return production.filter((r) => r.report_date === last).map((r) => ({ ...r, written_premium: +r.written_premium, agency_commission: +r.agency_commission }));
+  }
+});
+dash.calc('prod_totals', {
+  inputs: ['prod_latest'],
+  title: 'Production totals',
+  description: 'Agency-wide written premium, agency commission and commission rate year to date (sum of the producer rows).',
+  fn: (rows) => {
+    const p = (rows || []).filter((r) => r.kind === 'Producer');
+    if (!p.length) return [];
+    const wp = d3.sum(p, (r) => r.written_premium), ac = d3.sum(p, (r) => r.agency_commission);
+    return [{ report_date: p[0].report_date, through: p[0].through, written_premium: Math.round(wp * 100) / 100, agency_commission: Math.round(ac * 100) / 100, rate: wp ? Math.round(10000 * ac / wp) / 100 : null }];
+  }
+});
+const prodRank = (kind) => (rows) => {
+  const r = (rows || []).filter((x) => x.kind === kind);
+  const total = d3.sum(r, (x) => x.written_premium);
+  return r.slice().sort((a, b) => b.written_premium - a.written_premium).map((x, i) => ({ key: x.name, rank: i + 1, name: x.name, written_premium: x.written_premium, agency_commission: x.agency_commission, share: total ? Math.round(1000 * x.written_premium / total) / 10 : 0 }));
+};
+dash.calc('prod_producers', { inputs: ['prod_latest'], title: 'Production by producer', description: 'Producers ranked by written premium year to date, with agency commission and share of written premium.', fn: prodRank('Producer') });
+dash.calc('prod_carriers', { inputs: ['prod_latest'], title: 'Production by carrier', description: 'Carriers ranked by written premium year to date, with agency commission and share of written premium.', fn: prodRank('Carrier') });
+
+const prodMoney = (v) => (v == null || isNaN(v)) ? '—' : (v < 0 ? '−$' : '$') + d3.format(',.0f')(Math.abs(v));
+const prodTot = () => { const t = dash.data('prod_totals'); return t.status === 'ok' && Array.isArray(t.data) ? t.data[0] : null; };
+dash.draw('prod-help', (el) => {
+  const r = prodTot();
+  if (!r) { el.textContent = 'Loaded each month from Rose\'s Production Report.'; return; }
+  const m = d3.utcFormat('%B %Y')(new Date(r.through + '-01T00:00:00Z'));
+  el.textContent = 'From Rose\'s Production Report of ' + prFmtDate(r.report_date) + ', covering accounting months January through ' + m + '. Written premium includes new business, renewals, endorsements and cancellations. Updated monthly.';
+});
+dash.draw('prod-k-premium', (el) => { const r = prodTot(); el.textContent = r ? prMoney(r.written_premium) : '—'; });
+dash.draw('prod-k-comm', (el) => { const r = prodTot(); el.textContent = r ? prMoney(r.agency_commission) : '—'; });
+dash.draw('prod-k-rate', (el) => { const r = prodTot(); el.textContent = r && r.rate != null ? r.rate.toFixed(1) + '%' : '—'; });
+const prodTable = (src, kind) => (tb) => {
+  const d = dash.data(src);
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { if (d.status !== 'loading') { const tr = prEl('tr'); const td = prEl('td', null, 'Failed to load'); td.colSpan = 5; tr.append(td); tb.append(tr); } return; }
+  const rows = window.prodShowAll[kind] ? d.data : d.data.slice(0, 12);
+  for (const r of rows) {
+    const tr = prEl('tr', r.name === 'No producer assigned' ? 'pr-muted' : null);
+    tr.setAttribute('data-key', encodeURIComponent(r.key));
+    tr.append(prEl('td', 'rank', String(r.rank)), prEl('td', null, r.name), prEl('td', 'num', prodMoney(r.written_premium)), prEl('td', 'num', prodMoney(r.agency_commission)), prEl('td', 'num', r.share + '%'));
+    tb.append(tr);
+  }
+};
+dash.draw('prod-producers', prodTable('prod_producers', 'Producer'));
+dash.draw('prod-carriers', prodTable('prod_carriers', 'Carrier'));
+const prodMore = (src, kind) => (btn) => {
+  const d = dash.data(src); const n = d.status === 'ok' && Array.isArray(d.data) ? d.data.length : 0;
+  btn.hidden = n <= 12;
+  btn.textContent = window.prodShowAll[kind] ? 'Show top 12' : 'Show all ' + n;
+};
+dash.draw('prod-more-p', prodMore('prod_producers', 'Producer'));
+dash.draw('prod-more-c', prodMore('prod_carriers', 'Carrier'));
+document.querySelectorAll('.prod-more').forEach((b) => b.addEventListener('click', () => {
+  const k = b.getAttribute('data-kind'); window.prodShowAll[k] = !window.prodShowAll[k];
+  if (k === 'Producer') { dash.draw('prod-producers'); dash.draw('prod-more-p'); } else { dash.draw('prod-carriers'); dash.draw('prod-more-c'); }
+}));
 </script>
