@@ -217,7 +217,7 @@ ul li.iplib-note { grid-column: 1 / -1; background: none; border: 0; padding: 0 
     </div>
     <div class="sig-tablewrap">
       <table class="sig-table" data-source="recruiting" data-row-key="key">
-        <thead><tr><th data-field="role">Role</th><th data-field="stage">Stage</th><th data-field="hire">Hire</th><th data-field="notes">Notes</th></tr></thead>
+        <thead><tr><th data-field="role">Role</th><th data-field="stage">Stage</th><th data-field="hire">Hire</th></tr></thead>
         <tbody data-draw="recruiting"></tbody>
       </table>
     </div>
@@ -723,7 +723,6 @@ dash.draw('recruiting', (tb) => {
     st.append(sigEl('span', 'sig-stage' + (at < 0 ? '' : ' now'), at < 0 ? 'Not launched' : x.stage));
     tr.append(st);
     tr.append(sigEl('td', null, x.hire || '—'));
-    tr.append(sigEl('td', null, x.notes));
     return tr;
   }));
 });
